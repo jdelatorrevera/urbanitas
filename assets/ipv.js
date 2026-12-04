@@ -312,22 +312,29 @@ Reglas: usa SOLO los datos de las herramientas; si algo no está en los datos, d
   const setOcupado = b => { ocupado = b; $("enviar").disabled = b; $("parar").hidden = !b; document.querySelectorAll("#chips button").forEach(x => x.disabled = b); };
   const desactiva = txt => { $("enviar").disabled = true; $("q").disabled = true; document.querySelectorAll("#chips button").forEach(x => x.disabled = true); $("pista").textContent = txt; };
 
-  // Servicio propio (Worker): el navegador ejecuta las herramientas y el Worker solo habla con la API de Claude.
-  async function preguntaWorker(salida) {
-    const msgs = turnos.slice(-12).map(t => ({role: t.role, content: t.content}));
-    for (let vuelta = 0; vuelta < 6; vuelta++) {
-      const r = await fetch(CHAT_ENDPOINT, {method: "POST", headers: {"content-type": "application/json"}, signal: ctl.signal,
-        body: JSON.stringify({messages: msgs})});  // instrucciones y herramientas las fija el Worker
-      if (r.status === 429) throw {code: "rate_limited"};
-      if (!r.ok) throw {code: "error"};
-      const res = await r.json();
-      msgs.push({role: "assistant", content: res.content});
-      const usos = res.content.filter(b => b.type === "tool_use");
-      if (res.stop_reason !== "tool_use" || !usos.length) return res.content.filter(b => b.type === "text").map(b => b.text).join("\n\n");
-      salida.innerHTML = `<span class="estado">Consultando los datos…</span>`;
-      msgs.push({role: "user", content: usos.map(u => { const h = HERR.find(x => x.name === u.name); try { return {type: "tool_result", tool_use_id: u.id, content: JSON.stringify(h.execute(u.input || {}))}; } catch (e) { return {type: "tool_result", tool_use_id: u.id, content: String(e.message || e), is_error: true}; } })});
-    }
-    throw {code: "error"};
+  // Servicio propio (Worker): el navegador ejecuta las herramientas y el Worker solo habla con la API de Claude
+  // (las instrucciones, el modelo y la definición de las herramientas las fija el Worker).
+  // La conversación se reenvía entera y sin retocar, como pide la API.
+  const hilo = [];
+  async function preguntaWorker(texto, salida) {
+    if (hilo.length > 60) throw {code: "prompt_too_large"};
+    const base = hilo.length;
+    hilo.push({role: "user", content: texto});
+    try {
+      for (let vuelta = 0; vuelta < 6; vuelta++) {
+        const r = await fetch(CHAT_ENDPOINT, {method: "POST", headers: {"content-type": "application/json"}, signal: ctl.signal, body: JSON.stringify({messages: hilo})});
+        if (r.status === 429) throw {code: "rate_limited"};
+        if (!r.ok) throw {code: "error"};
+        const res = await r.json();
+        if (res.stop_reason === "refusal") throw {code: "refused"};
+        hilo.push({role: "assistant", content: res.content});
+        const usos = res.content.filter(b => b.type === "tool_use");
+        if (res.stop_reason !== "tool_use" || !usos.length) return res.content.filter(b => b.type === "text").map(b => b.text).join("\n\n");
+        salida.innerHTML = `<span class="estado">Consultando los datos…</span>`;
+        hilo.push({role: "user", content: usos.map(u => { const h = HERR.find(x => x.name === u.name); try { if (!h) throw new Error("Herramienta desconocida"); return {type: "tool_result", tool_use_id: u.id, content: JSON.stringify(h.execute(u.input || {}))}; } catch (e) { return {type: "tool_result", tool_use_id: u.id, content: String(e.message || e), is_error: true}; } })});
+      }
+      throw {code: "error"};
+    } catch (e) { hilo.length = base; throw e; }   // si falla, la pregunta se quita del hilo para poder repetirla
   }
 
   const AVISOS = {rate_limited: "Demasiadas preguntas seguidas. Espera un poco y vuelve a intentarlo.", refused: "No se ha podido responder a esa pregunta. Prueba a formularla de otra manera.", prompt_too_large: "La conversación es demasiado larga. Recarga la página para empezar de nuevo."};
@@ -339,7 +346,7 @@ Reglas: usa SOLO los datos de las herramientas; si algo no está en los datos, d
     ctl = new AbortController(); setOcupado(true);
     try {
       let resp;
-      if (modo === "worker") resp = await preguntaWorker(salida);
+      if (modo === "worker") resp = await preguntaWorker(texto, salida);
       else {
         const herr = HERR.map(h => ({...h, execute: inp => { salida.innerHTML = `<span class="estado">Consultando los datos…</span>`; return h.execute(inp); }}));
         resp = (await sample([{role: "user", content: REGLAS + "\nTienes herramientas para consultar los datos: úsalas antes de responder."}, {role: "assistant", content: "Entendido."}, ...turnos.slice(-12)],
