@@ -2,8 +2,9 @@
 // Lee datos/ipv.json (lo regenera datos/actualizar_ipv.py cada vez que el INE publica un trimestre)
 // y pinta mapa, ranking, ficha, cifras, series y la ventana de preguntas para el trimestre elegido.
 
-// Dirección del servicio de preguntas (Cloudflare Worker). Vacía = se intenta Claude dentro de claude.ai y, si no, se desactiva.
-const CHAT_ENDPOINT = "";
+// Ventana de preguntas: responde Claude con la cuenta de quien pregunta, así que solo funciona dentro de claude.ai.
+// En la web se muestra un enlace a la versión publicada en claude.ai (el panel del IPV, que se actualiza cada trimestre).
+const PANEL_EN_CLAUDE = "https://claude.ai/artifact/X5Q6s21BrQ4oDRQGLgMYUw";
 
 (async function () {
   const $ = id => document.getElementById(id);
@@ -312,31 +313,6 @@ Reglas: usa SOLO los datos de las herramientas; si algo no está en los datos, d
   const setOcupado = b => { ocupado = b; $("enviar").disabled = b; $("parar").hidden = !b; document.querySelectorAll("#chips button").forEach(x => x.disabled = b); };
   const desactiva = txt => { $("enviar").disabled = true; $("q").disabled = true; document.querySelectorAll("#chips button").forEach(x => x.disabled = true); $("pista").textContent = txt; };
 
-  // Servicio propio (Worker): el navegador ejecuta las herramientas y el Worker solo habla con la API de Claude
-  // (las instrucciones, el modelo y la definición de las herramientas las fija el Worker).
-  // La conversación se reenvía entera y sin retocar, como pide la API.
-  const hilo = [];
-  async function preguntaWorker(texto, salida) {
-    if (hilo.length > 60) throw {code: "prompt_too_large"};
-    const base = hilo.length;
-    hilo.push({role: "user", content: texto});
-    try {
-      for (let vuelta = 0; vuelta < 6; vuelta++) {
-        const r = await fetch(CHAT_ENDPOINT, {method: "POST", headers: {"content-type": "application/json"}, signal: ctl.signal, body: JSON.stringify({messages: hilo})});
-        if (r.status === 429) throw {code: "rate_limited"};
-        if (!r.ok) throw {code: "error"};
-        const res = await r.json();
-        if (res.stop_reason === "refusal") throw {code: "refused"};
-        hilo.push({role: "assistant", content: res.content});
-        const usos = res.content.filter(b => b.type === "tool_use");
-        if (res.stop_reason !== "tool_use" || !usos.length) return res.content.filter(b => b.type === "text").map(b => b.text).join("\n\n");
-        salida.innerHTML = `<span class="estado">Consultando los datos…</span>`;
-        hilo.push({role: "user", content: usos.map(u => { const h = HERR.find(x => x.name === u.name); try { if (!h) throw new Error("Herramienta desconocida"); return {type: "tool_result", tool_use_id: u.id, content: JSON.stringify(h.execute(u.input || {}))}; } catch (e) { return {type: "tool_result", tool_use_id: u.id, content: String(e.message || e), is_error: true}; } })});
-      }
-      throw {code: "error"};
-    } catch (e) { hilo.length = base; throw e; }   // si falla, la pregunta se quita del hilo para poder repetirla
-  }
-
   const AVISOS = {rate_limited: "Demasiadas preguntas seguidas. Espera un poco y vuelve a intentarlo.", refused: "No se ha podido responder a esa pregunta. Prueba a formularla de otra manera.", prompt_too_large: "La conversación es demasiado larga. Recarga la página para empezar de nuevo."};
   async function pregunta(texto) {
     texto = texto.trim(); if (!texto || ocupado || !modo) return;
@@ -346,8 +322,7 @@ Reglas: usa SOLO los datos de las herramientas; si algo no está en los datos, d
     ctl = new AbortController(); setOcupado(true);
     try {
       let resp;
-      if (modo === "worker") resp = await preguntaWorker(texto, salida);
-      else {
+      {
         const herr = HERR.map(h => ({...h, execute: inp => { salida.innerHTML = `<span class="estado">Consultando los datos…</span>`; return h.execute(inp); }}));
         resp = (await sample([{role: "user", content: REGLAS + "\nTienes herramientas para consultar los datos: úsalas antes de responder."}, {role: "assistant", content: "Entendido."}, ...turnos.slice(-12)],
           {cache: false, signal: ctl.signal, tools: herr, onText: ({text}) => { salida.dataset.ok = "1"; salida.innerHTML = md(text); }})).text;
@@ -365,10 +340,15 @@ Reglas: usa SOLO los datos de las herramientas; si algo no está en los datos, d
   $("q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); pregunta($("q").value); } });
   $("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pregunta(b.textContent); });
 
-  if (CHAT_ENDPOINT) modo = "worker";
-  else {
-    desactiva("La ventana de preguntas se activará muy pronto.");
-    try { sample = window.claude ? await window.claude.use("sample") : null; } catch (e) { sample = null; }
-    if (sample) { modo = "claude"; $("enviar").disabled = false; $("q").disabled = false; document.querySelectorAll("#chips button").forEach(x => x.disabled = false); $("pista").textContent = "Vista previa en claude.ai: responde Claude con tu cuenta."; }
-  }
+  // Dentro de claude.ai (vista previa) la ventana funciona directamente; en la web, enlace al panel en claude.ai.
+  const fuera = () => {
+    $("q").hidden = true; document.querySelector(".chat .acciones").hidden = true;
+    $("vacio").innerHTML = `Las respuestas las da Claude con <b>tu propia cuenta de claude.ai</b> (sirve la gratuita), así que las preguntas se hacen allí, en el panel del IPV con los mismos datos. <a class="boton-texto" href="${PANEL_EN_CLAUDE}" target="_blank" rel="noopener">Preguntar en claude.ai →</a>`;
+    document.querySelectorAll("#chips button").forEach(x => { x.disabled = false; x.title = "Se abre en claude.ai"; });
+    $("chips").addEventListener("click", () => { if (!modo) window.open(PANEL_EN_CLAUDE, "_blank", "noopener"); });
+  };
+  desactiva("");
+  try { sample = window.claude ? await window.claude.use("sample") : null; } catch (e) { sample = null; }
+  if (sample) { modo = "claude"; $("enviar").disabled = false; $("q").disabled = false; document.querySelectorAll("#chips button").forEach(x => x.disabled = false); $("pista").textContent = "Responde Claude con tu cuenta de claude.ai."; }
+  else fuera();
 })();

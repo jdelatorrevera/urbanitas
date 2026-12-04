@@ -135,7 +135,8 @@ svg.mapa { width: 100%; height: auto; display: block; }
 .msj.a ul { margin: 4px 0 8px; padding-left: 20px; }
 .msj .estado { font-family: var(--mono); font-size: 12px; color: var(--meta); }
 .msj.err { font-family: var(--mono); font-size: 12px; color: var(--meta); border: 1px dashed var(--linea); background: transparent; }
-.vacio { font-family: var(--mono); font-size: 12px; color: var(--meta); border: 1px dashed var(--linea); padding: 12px; }
+.vacio { font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--meta); border: 1px dashed var(--linea); padding: 12px; }
+.vacio .boton-texto { display: flex; margin-top: 6px; }
 .chat textarea { width: 100%; min-height: 72px; padding: 10px 12px; resize: vertical; border: 1px solid var(--tinta); background: var(--fondo); color: var(--tinta); font-family: var(--serif); font-size: 17px; line-height: 1.45; }
 .chat .acciones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--meta); }
 .chat .boton:disabled { opacity: .45; cursor: default; }
