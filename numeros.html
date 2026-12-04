@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>En números · Urbanitas</title>
-<meta name="description" content="En números · Urbanitas. Precios, licencias y suelo en gráficos, con datos del INE.">
+<title>En números y mapas · Urbanitas</title>
+<meta name="description" content="En números y mapas · Urbanitas. Precios, licencias y suelo en gráficos y mapas, con datos del INE.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/urbanitas.css">
+<link rel="stylesheet" href="assets/ipv.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121212'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' fill='%23F5F5F2' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E">
 </head>
 <body>
@@ -31,7 +32,7 @@
       </a>
       <a href="numeros.html" aria-current="page">
         <span class="suelo"><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-empire"></use></svg></span>
-        <span class="nombre">En números</span>
+        <span class="nombre">En números y mapas</span>
       </a>
       <a href="radar.html">
         <span class="suelo"><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-libertad"></use></svg></span>
@@ -53,15 +54,28 @@
   <svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-empire"></use></svg>
   <div>
     <div class="eyebrow">Sección</div>
-    <h1>En números</h1>
-    <p>Precios, licencias y suelo en gráficos, con datos del INE.</p>
+    <h1>En números y mapas</h1>
+    <p>Precios, licencias y suelo en gráficos y mapas, con datos del INE.</p>
   </div>
 </div>
 
+<a href="ipv.html" class="destacado-ipv">
+  <div>
+    <span class="eyebrow">Precios de la vivienda · INE · <span data-ipv="periodo-corto">3T 2026</span></span>
+    <h2>¿Cuánto sube la vivienda en cada comunidad?</h2>
+    <p>Mapa, ranking y series del Índice de Precios de Vivienda por comunidades autónomas, trimestre a trimestre desde 2007. Se actualiza cada vez que el INE publica un trimestre nuevo, y puedes preguntar a los datos.</p>
+    <span class="boton-texto">Abrir el mapa →</span>
+  </div>
+  <div class="cifra">
+    <div class="valor" data-ipv="anual">+11,9 %</div>
+    <div class="que">Variación anual del precio de la vivienda en España</div>
+    <div class="fuente" data-ipv="periodo">INE · 3T 2026</div>
+  </div>
+</a>
+
 <div class="en-obras">
-  <h2>Sección en obras</h2>
-  <p>Estamos levantando esta sección. Mientras tanto, el boletín te avisará cuando se publique la primera entrada.</p>
-  <a href="index.html" class="boton">← Volver a la portada</a>
+  <h2>Próximamente</h2>
+  <p>Licencias, suelo y otras series irán apareciendo aquí. El boletín te avisará de cada nueva pieza.</p>
   <div class="vallado" aria-hidden="true"></div>
 </div>
 
@@ -83,7 +97,7 @@
   <div class="perfil" aria-hidden="true"><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-bigben"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-coliseo"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-eiffel"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-empire"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-libertad"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-opera"></use></svg><svg class="icono" viewBox="0 0 48 48" aria-hidden="true"><use href="assets/iconos.svg#i-sagrada"></use></svg></div>
   <div class="fila">
     <span>Urbanitas · Javier de la Torre</span>
-    <nav aria-label="Pie"><a href="legislativa.html">Novedades legislativas</a> <a href="sentencia.html">La sentencia</a> <a href="opinion.html">Así lo veo</a> <a href="numeros.html">En números</a> <a href="radar.html">En el radar</a> <a href="podcast.html">Podcast</a> <a href="quien.html">Quién soy</a></nav>
+    <nav aria-label="Pie"><a href="legislativa.html">Novedades legislativas</a> <a href="sentencia.html">La sentencia</a> <a href="opinion.html">Así lo veo</a> <a href="numeros.html">En números y mapas</a> <a href="radar.html">En el radar</a> <a href="podcast.html">Podcast</a> <a href="quien.html">Quién soy</a></nav>
     <span>© 2026 · urbanitas.blog</span>
   </div>
 </footer>
