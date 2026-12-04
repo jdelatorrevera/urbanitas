@@ -128,7 +128,7 @@ const PANEL_EN_CLAUDE = "https://claude.ai/artifact/X5Q6s21BrQ4oDRQGLgMYUw";
       const a = v == null ? 0 : Math.abs(X(v) - X(0)), izq = v == null ? X(0) : Math.min(X(v), X(0));
       return `<div class="fila-r${esEs ? " es" : ""}${sel === id ? " sel" : ""}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(N[id])}: ${pct(v)}">
         <span class="n">${esEs ? "" : n}</span>
-        <span class="lab"><span>${esc(N[id])}</span><span class="barra"><i style="left:${izq}%;width:${a}%;background:${esEs ? "var(--meta)" : color(v, md)}"></i>${lo < 0 ? `<s style="left:${X(0)}%"></s>` : ""}${es != null ? `<u style="left:${X(es)}%"></u>` : ""}</span></span>
+        <span class="lab"><span>${esc(N[id])}</span><span class="pista-barra"><i style="left:${izq}%;width:${a}%;background:${esEs ? "var(--meta)" : color(v, md)}"></i>${lo < 0 ? `<s style="left:${X(0)}%"></s>` : ""}${es != null ? `<u style="left:${X(es)}%"></u>` : ""}</span></span>
         <span class="v">${v == null ? "s. d." : nf1(v)}</span></div>`;
     }).join("");
   }
