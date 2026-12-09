@@ -207,3 +207,29 @@ main.contenedor { padding-top: 56px; }
 .fuentes a, .lista-radar a { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: start; }
 .medio { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: var(--panel); }
 .cuerpo { display: block; min-width: 0; }
+
+/* ── Cabecera plegable (decidida el 7-nov-2026): al bajar, los iconos suben y desaparecen,
+      y queda fijo arriba el logo A pequeño con los nombres de las secciones.
+      En la portada se pliega con el scroll; en las secciones ya entra plegada. ── */
+.barra { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--fondo); padding-top: env(safe-area-inset-top, 0px); }
+.barra.sombra { box-shadow: 0 1px 0 var(--linea); }
+.logo { display: block; width: fit-content; margin: 14px auto 0; font-size: 0; line-height: 0; }
+.logo-svg { display: block; width: 466px; max-width: calc(100vw - 48px); height: auto; overflow: visible; color: var(--tinta); }
+.lw { font-family: var(--serif); font-weight: 500; font-size: 100px; letter-spacing: -2.5px; fill: currentColor; font-variation-settings: 'opsz' 72; }
+.lpunto { fill: var(--acento); stroke: var(--acento); stroke-width: 1; stroke-linejoin: round; }
+.lic { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.lrf { fill: var(--acento-relleno); }
+.lg { stroke: currentColor; stroke-width: 2.2; }
+.logo-iconos { opacity: 0; }
+.cabecera-meta { overflow: hidden; }
+.skyline .suelo { overflow: hidden; }
+.skyline .icono { will-change: transform, opacity; }
+@media (max-width: 900px) {
+  body.fila .skyline { display: flex; overflow-x: auto; gap: 0; margin-left: -24px; margin-right: -24px; padding: 0 24px; }
+  body.fila .skyline a { flex: 0 0 auto; padding: 0 6px; }
+}
+/* En las secciones la cabecera llega ya plegada: se oculta hasta que el script la coloca, sin parpadeo */
+body.interior .barra { visibility: hidden; }
+body.interior.listo .barra { visibility: visible; }
+main.contenedor { padding-top: 40px; }
+body:not(.interior) main.contenedor { padding-top: 56px; }
