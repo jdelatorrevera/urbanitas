@@ -260,3 +260,4 @@ body:not(.interior) main.contenedor { padding-top: 56px; }
 .boton-spotify { display: inline-flex; align-items: center; gap: 8px; }
 .ep-portada img { width: 84px; height: 84px; object-fit: cover; display: block; flex: none; }
 @media (max-width: 560px) { .episodios .ep-img { flex-direction: row; align-items: center; } .episodios .ep-img img { width: 64px; height: 64px; } .en-spotify { display: flex; margin: 6px 0 0; } }
+body.interior main.contenedor { min-height: 100vh; } /* deja recorrido para que la cabecera se pliegue también en páginas cortas */
