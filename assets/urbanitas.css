@@ -153,6 +153,9 @@ main.contenedor { padding-top: 56px; }
 }
 .boletin .boton:hover { background: var(--fondo); color: var(--tinta); }
 .boletin .letra-pequena { flex-basis: 100%; font-size: 11px; opacity: .85; }
+.boletin-pronto { flex: 1 1 380px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-family: var(--mono); }
+.boletin-pronto .letra-pequena { flex-basis: 100%; font-size: 11px; opacity: .85; }
+.legal h2 { font-size: 24px; font-weight: 500; margin: 32px 0 8px; }
 
 /* Páginas interiores */
 .cabeza-pagina { display: flex; gap: 24px; align-items: flex-end; padding-bottom: 24px; border-bottom: 2px solid var(--tinta); }
