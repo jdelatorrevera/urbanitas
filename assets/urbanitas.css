@@ -209,14 +209,40 @@ main.contenedor { padding-top: 56px; }
 .cuerpo { display: block; min-width: 0; }
 
 /* En el radar: ámbitos (Nacional + Madrid, Barcelona, València) */
-.panel-radar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 8px; background: var(--fondo); border-bottom: 1px solid var(--linea); font-family: var(--mono); font-size: 13px; }
+.panel-radar { position: sticky; top: var(--alto-barra, 0px); z-index: 5; display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 0 0 8px; background: var(--fondo); border-bottom: 1px solid var(--linea); font-family: var(--mono); font-size: 13px; }
 .panel-radar a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-bottom: 3px solid transparent; color: var(--meta); }
 .panel-radar a:hover { color: var(--acento); }
 .panel-radar a[aria-current="true"] { color: var(--tinta); border-bottom-color: var(--acento); }
 .panel-radar .num { font-size: 11px; color: var(--meta); }
 .panel-radar .regional { display: flex; flex-wrap: wrap; align-items: stretch; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--linea); }
 .panel-radar .grupo { display: inline-flex; align-items: center; padding-right: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); }
-.ambito { scroll-margin-top: 64px; }
+.ambito { scroll-margin-top: calc(var(--alto-barra, 0px) + 56px); }
 .titulo-ambito { margin: 32px 0 0; padding-bottom: 10px; border-bottom: 2px solid var(--tinta); font-size: 28px; font-weight: 500; }
 .panel-radar.js ~ .ambito .titulo-ambito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 560px) { .panel-radar a { padding: 0 12px; } .panel-radar .regional { margin-left: 0; padding-left: 0; border-left: 0; } }
+
+/* ── Cabecera plegable (decidida el 7-nov-2026): al bajar, los iconos suben y desaparecen,
+      y queda fijo arriba el logo A pequeño con los nombres de las secciones.
+      En la portada se pliega con el scroll; en las secciones ya entra plegada. ── */
+.barra { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: var(--fondo); padding-top: env(safe-area-inset-top, 0px); }
+.barra.sombra { box-shadow: 0 1px 0 var(--linea); }
+.logo { display: block; width: fit-content; margin: 14px auto 0; font-size: 0; line-height: 0; }
+.logo-svg { display: block; width: 466px; max-width: calc(100vw - 48px); height: auto; overflow: visible; color: var(--tinta); }
+.lw { font-family: var(--serif); font-weight: 500; font-size: 100px; letter-spacing: -2.5px; fill: currentColor; font-variation-settings: 'opsz' 72; }
+.lpunto { fill: var(--acento); stroke: var(--acento); stroke-width: 1; stroke-linejoin: round; }
+.lic { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.lrf { fill: var(--acento-relleno); }
+.lg { stroke: currentColor; stroke-width: 2.2; }
+.logo-iconos { opacity: 0; }
+.cabecera-meta { overflow: hidden; }
+.skyline .suelo { overflow: hidden; }
+.skyline .icono { will-change: transform, opacity; }
+@media (max-width: 900px) {
+  body.fila .skyline { display: flex; overflow-x: auto; gap: 0; margin-left: -24px; margin-right: -24px; padding: 0 24px; }
+  body.fila .skyline a { flex: 0 0 auto; padding: 0 6px; }
+}
+/* En las secciones la cabecera llega ya plegada: se oculta hasta que el script la coloca, sin parpadeo */
+body.interior .barra { visibility: hidden; }
+body.interior.listo .barra { visibility: visible; }
+main.contenedor { padding-top: 40px; }
+body:not(.interior) main.contenedor { padding-top: 56px; }

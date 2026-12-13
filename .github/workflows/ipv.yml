@@ -1,0 +1,38 @@
+# Actualiza datos/ipv.json cuando el INE publica un trimestre nuevo del Índice de Precios de Vivienda.
+# El INE publica a principios de marzo, junio, septiembre y diciembre: se comprueba a diario del 1 al 15 de esos meses.
+# Ojo: GitHub solo ejecuta los "schedule" del archivo que está en la rama principal (main).
+name: Datos IPV (INE)
+
+on:
+  schedule:
+    - cron: "30 9 1-15 3,6,9,12 *"   # 10:30 / 11:30 en Madrid
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descargar la tabla 79563 y regenerar datos/ipv.json
+        id: ipv
+        run: |
+          set +e
+          python3 datos/actualizar_ipv.py
+          rc=$?
+          set -e
+          if [ $rc -eq 0 ]; then echo "cambios=si" >> "$GITHUB_OUTPUT"; elif [ $rc -ne 3 ]; then exit $rc; fi
+      - name: Guardar los cambios
+        if: steps.ipv.outputs.cambios == 'si'
+        run: |
+          ultimo=$(python3 -c "import json;print(json.load(open('datos/ipv.json'))['ultimo'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos/ipv.json
+          git commit -m "Datos IPV: INE ${ultimo}"
+          git push
