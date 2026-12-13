@@ -105,7 +105,7 @@ main.contenedor { padding-top: 56px; }
 .lista-radar a { display: block; padding: 16px 0; border-bottom: 1px solid var(--linea); }
 .lista-radar .tit { display: block; margin-top: 5px; font-size: 20px; font-weight: 500; line-height: 1.25; }
 
-.bloque { margin-top: 72px; }
+.bloque { margin-top: 56px; }
 
 .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 32px; }
 .tarjeta { display: flex; gap: 18px; align-items: flex-end; padding-bottom: 20px; border-bottom: 2px solid var(--tinta); }
@@ -261,3 +261,22 @@ body:not(.interior) main.contenedor { padding-top: 56px; }
 .ep-portada img { width: 84px; height: 84px; object-fit: cover; display: block; flex: none; }
 @media (max-width: 560px) { .episodios .ep-img { flex-direction: row; align-items: center; } .episodios .ep-img img { width: 64px; height: 64px; } .en-spotify { display: flex; margin: 6px 0 0; } }
 body.interior main.contenedor { min-height: 100vh; } /* deja recorrido para que la cabecera se pliegue también en páginas cortas */
+
+/* Mini mapa del IPV (portada y En números y mapas), 13-dic-2026 */
+.mini-ipv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 40px; align-items: center; margin-top: 18px; }
+@media (max-width: 760px) { .mini-ipv { grid-template-columns: minmax(0, 1fr); } }
+.mini-mapa { display: block; }
+.mini-mapa svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.mini-mapa path { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: opacity .15s; }
+.mini-mapa:hover path { opacity: .9; }
+.mini-leyenda { display: flex; align-items: center; gap: 2px; margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--texto); }
+.mini-leyenda i { display: inline-block; width: 22px; height: 8px; }
+.mini-leyenda span:first-child { margin-right: 6px; } .mini-leyenda span:last-child { margin-left: 6px; }
+.mini-cifra { font-size: 44px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.mini-datos .que { margin-top: 6px; font-size: 15px; line-height: 1.4; color: var(--texto); }
+.mini-linea { display: block; width: 100%; max-width: 280px; height: auto; margin-top: 14px; }
+.mini-datos .fuente { font-family: var(--mono); font-size: 11px; margin-top: 2px; }
+.mini-ranking { list-style: none; padding: 0; margin: 16px 0 12px; font-family: var(--mono); font-size: 13px; }
+.mini-ranking li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--linea); }
+.mini-ranking li.ultimo { border-top: 1px dashed var(--linea); margin-top: 6px; }
+.mini-ranking b { font-weight: 500; font-variant-numeric: tabular-nums; }

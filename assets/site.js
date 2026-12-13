@@ -138,3 +138,50 @@
   if (fija && act && sky.scrollWidth > sky.clientWidth) sky.scrollLeft = act.offsetLeft - 24;
   b.classList.add('listo');
 })();
+
+// Mini mapa del IPV (portada y "En números y mapas"): mapa por comunidades, evolución de España y extremos.
+// Lee datos/ipv.json y datos/ccaa_geo.json, los mismos que el mapa grande (ipv.html).
+(function () {
+  var cajas = document.querySelectorAll('[data-mini-ipv]');
+  if (!cajas.length || !window.fetch || !window.Promise) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var CORTES = [-10, -5, 0, 5, 10, 15], COL = ['#2F5D7C', '#6F93AD', '#B9CBD8', '#F1DDD0', '#DFAE91', '#C47550', '#8E3412'];
+  function color(v) { if (v == null) return '#E3E1DA'; return COL[CORTES.filter(function (c) { return v >= c; }).length]; }
+  function nf(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %'; }
+  function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; return e; }
+  Promise.all(['datos/ipv.json', 'datos/ccaa_geo.json'].map(function (u) { return fetch(u, {cache: 'no-cache'}).then(function (r) { if (!r.ok) throw u; return r.json(); }); })).then(function (res) {
+    var D = res[0], G = res[1], P = D.periodos, U = P.length - 1, N = D.territorios;
+    var va = function (id, i) { var s = D.series[id] && D.series[id].general && D.series[id].general.var_anual; return s ? s[i] : null; };
+    var et = P[U].charAt(5) + 'T ' + P[U].slice(0, 4);
+    var ids = Object.keys(N).filter(function (k) { return k !== '00' && k !== '18' && k !== '19' && va(k, U) != null; });
+    ids.sort(function (a, b) { return va(b, U) - va(a, U); });
+    cajas.forEach(function (caja) {
+      caja.innerHTML = '';
+      // mapa
+      var a = document.createElement('a'); a.href = 'ipv.html'; a.className = 'mini-mapa'; a.setAttribute('aria-label', 'Abrir el mapa del IPV por comunidades');
+      var svg = el('svg', {viewBox: '0 0 800 560', role: 'img'}); svg.appendChild(el('title', {}, 'Variación anual del precio de la vivienda por comunidad, ' + et));
+      G.regions.forEach(function (r) { if (!N[r.id] || r.id === '18' || r.id === '19') return; var p = el('path', {d: r.d, fill: color(va(r.id, U))}); p.appendChild(el('title', {}, N[r.id] + ': ' + nf(va(r.id, U)))); svg.appendChild(p); });
+      svg.appendChild(el('path', {d: G.frame, fill: 'none', stroke: '#A8A49E', 'stroke-width': 1}));
+      a.appendChild(svg);
+      var ley = document.createElement('div'); ley.className = 'mini-leyenda';
+      ley.innerHTML = '<span>&lt; −10 %</span>' + COL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>&gt; 15 %</span>';
+      a.appendChild(ley);
+      // datos
+      var txt = document.createElement('div'); txt.className = 'mini-datos';
+      var esp = va('00', U), n = 20, serie = [];
+      for (var i = U - n + 1; i <= U; i++) serie.push(va('00', i));
+      var mn = Math.min.apply(null, serie.concat([0])), mx = Math.max.apply(null, serie), W = 240, H = 56;
+      var pts = serie.map(function (v, k) { return (k * W / (n - 1)).toFixed(1) + ',' + (H - (v - mn) / (mx - mn || 1) * H).toFixed(1); }).join(' ');
+      var y0 = (H - (0 - mn) / (mx - mn || 1) * H).toFixed(1);
+      txt.innerHTML = '<div class="mini-cifra">' + nf(esp) + '</div>' +
+        '<div class="que">Variación anual del precio de la vivienda en España · INE, ' + et + '</div>' +
+        '<svg class="mini-linea" viewBox="0 -4 ' + W + ' ' + (H + 8) + '" aria-hidden="true"><line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#D6D2CC"/><polyline points="' + pts + '" fill="none" stroke="#A8441B" stroke-width="2.2" stroke-linejoin="round"/></svg>' +
+        '<div class="fuente">Últimos cinco años</div>' +
+        '<ol class="mini-ranking">' + ids.slice(0, 3).map(function (id) { return '<li><span>' + N[id] + '</span><b>' + nf(va(id, U)) + '</b></li>'; }).join('') +
+        '<li class="ultimo"><span>' + N[ids[ids.length - 1]] + '</span><b>' + nf(va(ids[ids.length - 1], U)) + '</b></li></ol>' +
+        '<a href="ipv.html" class="boton-texto">Ver todas las comunidades →</a>';
+      caja.appendChild(a); caja.appendChild(txt);
+      caja.classList.add('lista');
+    });
+  }).catch(function () {});
+})();
