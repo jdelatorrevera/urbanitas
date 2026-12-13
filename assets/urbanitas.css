@@ -249,3 +249,14 @@ body.interior .barra { visibility: hidden; }
 body.interior.listo .barra { visibility: visible; }
 main.contenedor { padding-top: 40px; }
 body:not(.interior) main.contenedor { padding-top: 56px; }
+
+/* Podcast: portada de cada episodio y logo de Spotify (13-dic-2026) */
+.episodios .ep-img { display: flex; flex-direction: column; gap: 8px; }
+.episodios .ep-img img { width: 90px; height: 90px; object-fit: cover; display: block; border: 1px solid var(--linea); }
+.episodios .ep-img .num { padding-top: 0; }
+.spotify-logo { width: 18px; height: 18px; flex: none; vertical-align: -4px; }
+.en-spotify { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-family: var(--mono); font-size: 12px; }
+.episodios a:hover .en-spotify { text-decoration: underline; }
+.boton-spotify { display: inline-flex; align-items: center; gap: 8px; }
+.ep-portada img { width: 84px; height: 84px; object-fit: cover; display: block; flex: none; }
+@media (max-width: 560px) { .episodios .ep-img { flex-direction: row; align-items: center; } .episodios .ep-img img { width: 64px; height: 64px; } .en-spotify { display: flex; margin: 6px 0 0; } }

@@ -79,7 +79,7 @@
   var suelos = [].slice.call(document.querySelectorAll('.skyline .suelo'));
   var iconos = [].slice.call(document.querySelectorAll('.skyline .icono'));
   var nombres = [].slice.call(document.querySelectorAll('.skyline .nombre'));
-  var fija = b.classList.contains('interior');
+  var fija = false; // desde el 13-dic-2026 todas las páginas se pliegan con el scroll, como la portada
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RECORRIDO = 260, pAct = -1, pObj = 0, raf = 0;
   function lerp(a, c, t) { return a + (c - a) * t; }
