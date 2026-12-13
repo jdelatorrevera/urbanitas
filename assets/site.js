@@ -25,3 +25,28 @@
     if (ok) ok.hidden = false;
   });
 })();
+
+// En el radar: pestañas de ámbito (Nacional · Madrid · Barcelona · València)
+(function () {
+  var panel = document.querySelector('.panel-radar');
+  if (!panel) return;
+  var enlaces = panel.querySelectorAll('a[data-ambito]');
+  var secciones = document.querySelectorAll('.ambito');
+  panel.classList.add('js');
+  function mostrar(id, desplazar) {
+    var hay = false;
+    secciones.forEach(function (s) { if (s.id === id) hay = true; });
+    if (!hay) id = 'nacional';
+    secciones.forEach(function (s) { s.hidden = s.id !== id; });
+    enlaces.forEach(function (a) { a.setAttribute('aria-current', a.dataset.ambito === id ? 'true' : 'false'); });
+    if (desplazar) panel.scrollIntoView({ block: 'start' });
+  }
+  enlaces.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      history.replaceState(null, '', '#' + a.dataset.ambito);
+      mostrar(a.dataset.ambito, true);
+    });
+  });
+  mostrar((location.hash || '#nacional').slice(1), false);
+})();
