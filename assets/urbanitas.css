@@ -263,10 +263,10 @@ body:not(.interior) main.contenedor { padding-top: 56px; }
 body.interior main.contenedor { min-height: 100vh; } /* deja recorrido para que la cabecera se pliegue también en páginas cortas */
 
 /* Mini mapa del IPV (portada y En números y mapas), 13-dic-2026 */
-.mini-ipv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 40px; align-items: center; margin-top: 18px; }
+.mini-ipv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 48px; align-items: center; margin-top: 18px; }
 @media (max-width: 760px) { .mini-ipv { grid-template-columns: minmax(0, 1fr); } }
 .mini-mapa { display: block; }
-.mini-mapa svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.mini-mapa svg { display: block; width: 100%; height: auto; max-height: 300px; }
 .mini-mapa path { stroke: #fff; stroke-width: 1.2; stroke-linejoin: round; transition: opacity .15s; }
 .mini-mapa:hover path { opacity: .9; }
 .mini-leyenda { display: flex; align-items: center; gap: 2px; margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--texto); }

@@ -145,7 +145,8 @@
   var cajas = document.querySelectorAll('[data-mini-ipv]');
   if (!cajas.length || !window.fetch || !window.Promise) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var CORTES = [-10, -5, 0, 5, 10, 15], COL = ['#2F5D7C', '#6F93AD', '#B9CBD8', '#F1DDD0', '#DFAE91', '#C47550', '#8E3412'];
+  // escala de la paleta aprobada (secuencial terracota): cinco tramos iguales entre la menor y la mayor subida del trimestre
+  var COL = ['#EFBD9F', '#E7936B', '#D9663A', '#A8441B', '#7E2F18'], CORTES = [];
   function color(v) { if (v == null) return '#E3E1DA'; return COL[CORTES.filter(function (c) { return v >= c; }).length]; }
   function nf(v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('es-ES', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' %'; }
   function el(t, a, txt) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; return e; }
@@ -153,8 +154,10 @@
     var D = res[0], G = res[1], P = D.periodos, U = P.length - 1, N = D.territorios;
     var va = function (id, i) { var s = D.series[id] && D.series[id].general && D.series[id].general.var_anual; return s ? s[i] : null; };
     var et = P[U].charAt(5) + 'T ' + P[U].slice(0, 4);
-    var ids = Object.keys(N).filter(function (k) { return k !== '00' && k !== '18' && k !== '19' && va(k, U) != null; });
-    ids.sort(function (a, b) { return va(b, U) - va(a, U); });
+    var ids0 = Object.keys(N).filter(function (k) { return k !== '00' && k !== '18' && k !== '19' && va(k, U) != null; });
+    var ids = ids0; ids.sort(function (a, b) { return va(b, U) - va(a, U); });
+    var lo = va(ids[ids.length - 1], U), hi = va(ids[0], U), paso = (hi - lo) / 5;
+    CORTES = [1, 2, 3, 4].map(function (k) { return lo + paso * k; });
     cajas.forEach(function (caja) {
       caja.innerHTML = '';
       // mapa
@@ -164,7 +167,7 @@
       svg.appendChild(el('path', {d: G.frame, fill: 'none', stroke: '#A8A49E', 'stroke-width': 1}));
       a.appendChild(svg);
       var ley = document.createElement('div'); ley.className = 'mini-leyenda';
-      ley.innerHTML = '<span>&lt; −10 %</span>' + COL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>&gt; 15 %</span>';
+      ley.innerHTML = '<span>' + nf(lo) + '</span>' + COL.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') + '<span>' + nf(hi) + '</span>';
       a.appendChild(ley);
       // datos
       var txt = document.createElement('div'); txt.className = 'mini-datos';
